@@ -181,6 +181,8 @@ config.keys = {
   },
 
   { key = 'm', mods = 'LEADER', action = act.ActivateCopyMode },
+  { key = 'f', mods = 'LEADER', action = act.Search { CaseInSensitiveString = '' } },
+  { key = 'l', mods = 'LEADER', action = act.QuickSelect },
 
   { key = 'C', mods = 'CTRL', action = act.CopyTo 'Clipboard' },
   { key = 'v', mods = 'CTRL', action = act.PasteFrom 'Clipboard' },
