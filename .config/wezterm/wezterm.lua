@@ -124,6 +124,12 @@ end)
 ----------------------------------------------------
 -- Key bindings
 ----------------------------------------------------
+-- Copy conventional commit messages through the end of the line, including
+-- scopes and breaking-change markers (feat: ..., feat(ui): ..., feat!: ...).
+config.quick_select_patterns = {
+  [[\b(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^\r\n()]+\))?!?:[^\r\n]+]],
+}
+
 -- Use only the key bindings defined below.
 config.disable_default_key_bindings = true
 
