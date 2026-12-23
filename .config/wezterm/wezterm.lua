@@ -137,6 +137,16 @@ config.disable_default_key_bindings = true
 -- Windows and macOS, and need no arrow, symbol or Fn keys.
 config.leader = { key = 'q', mods = 'CTRL', timeout_milliseconds = 1000 }
 
+-- Let alternate-screen programs handle Ctrl+V themselves (including images).
+local function paste(window, pane)
+  if pane:is_alt_screen_active() then
+    window:perform_action(act.SendKey { key = 'v', mods = 'CTRL' }, pane)
+  else
+    window:perform_action(act.PasteFrom 'Clipboard', pane)
+  end
+end
+local paste_shortcut = wezterm.action_callback(paste)
+
 config.keys = {
   { key = 'h', mods = 'ALT', action = act.ActivatePaneDirection 'Left' },
   { key = 'j', mods = 'ALT', action = act.ActivatePaneDirection 'Down' },
@@ -191,9 +201,28 @@ config.keys = {
   { key = 'l', mods = 'LEADER', action = act.QuickSelect },
 
   { key = 'C', mods = 'CTRL', action = act.CopyTo 'Clipboard' },
-  { key = 'v', mods = 'CTRL', action = act.PasteFrom 'Clipboard' },
-  { key = 'V', mods = 'CTRL', action = act.PasteFrom 'Clipboard' },
+  -- Keep Ctrl+V available to full-screen applications such as Vim.
+  {
+    key = 'v',
+    mods = 'CTRL',
+    action = wezterm.action_callback(function(window, pane)
+      if window:active_key_table() == 'copy_mode' then
+        window:perform_action(act.CopyMode { SetSelectionMode = 'Block' }, pane)
+      else
+        paste(window, pane)
+      end
+    end),
+  },
+  { key = 'mapped:v', mods = 'CTRL|SHIFT', action = paste_shortcut },
+  { key = 'phys:V', mods = 'CTRL|SHIFT', action = paste_shortcut },
+  -- Forward Ctrl+V directly to clipboard-aware programs in the main screen.
+  { key = 'v', mods = 'ALT', action = act.SendKey { key = 'v', mods = 'CTRL' } },
 }
+
+if wezterm.target_triple:find 'windows' then
+  -- Match Windows VK_V before keyboard layout translation.
+  table.insert(config.keys, { key = 'raw:86', mods = 'CTRL|SHIFT', action = paste_shortcut })
+end
 
 config.key_tables = {
   resize_pane = {
