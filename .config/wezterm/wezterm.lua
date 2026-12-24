@@ -145,7 +145,8 @@ local function paste(window, pane)
     window:perform_action(act.PasteFrom 'Clipboard', pane)
   end
 end
-local paste_shortcut = wezterm.action_callback(paste)
+-- Ctrl+Shift+V always pastes text, even when Vim handles Ctrl+V itself.
+local paste_shortcut = act.PasteFrom 'Clipboard'
 
 config.keys = {
   { key = 'h', mods = 'ALT', action = act.ActivatePaneDirection 'Left' },
